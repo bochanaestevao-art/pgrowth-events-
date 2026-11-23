@@ -207,62 +207,7 @@
       <div id="managementContent" class="management-data"></div>
     </section>
 
-    <section id="adminTools" class="premium-form management-panel hidden">
-      <h3>Administração PGrowth Fitness</h3>
 
-      <form id="manageCoachForm" class="premium-form">
-        <h4>Registar ou actualizar treinador</h4>
-        <label>Conta do treinador<select name="userId" required><option value="">Selecciona uma conta...</option></select></label>
-        <label>Nome apresentado<input name="displayName" maxlength="120" required></label>
-        <label>Estado
-          <select name="active">
-            <option value="true">Activo</option>
-            <option value="false">Desactivar</option>
-          </select>
-        </label>
-        <button class="primary-button" type="submit">GUARDAR TREINADOR</button>
-      </form>
-
-      <form id="assignPlanForm" class="premium-form">
-        <h4>Atribuir plano a atleta</h4>
-        <label>Atleta<select name="athleteId" required><option value="">Selecciona um atleta...</option></select></label>
-        <label>Tipo
-          <select name="type">
-            <option value="workout">Plano de treino</option>
-            <option value="nutrition">Plano de nutrição</option>
-          </select>
-        </label>
-        <label>Plano<select name="planId" required><option value="">Selecciona um plano...</option></select></label>
-        <label>Observações<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
-        <button class="primary-button" type="submit">ATRIBUIR PLANO</button>
-      </form>
-
-      <form id="assignCoachForm" class="premium-form">
-        <h4>Atribuir treinador a atleta</h4>
-        <label>Atleta<select name="athleteId" required><option value="">Selecciona um atleta...</option></select></label>
-        <label>Treinador<select name="coachUserId" required><option value="">Selecciona um treinador...</option></select></label>
-        <button class="primary-button" type="submit">ATRIBUIR TREINADOR</button>
-      </form>
-
-
-      <section class="premium-form">
-        <h4>Pedidos de acompanhamento pendentes</h4>
-        <p class="section-intro">A administração aprova ou rejeita os pedidos dos atletas.</p>
-        <div id="adminCoachRequests" class="timeline"></div>
-      </section>
-
-      <section class="premium-form">
-        <h4>Comissões dos treinadores · 15%</h4>
-        <p class="section-intro">Comissão calculada sobre o valor bruto dos passes elegíveis. A aprovação e o pagamento são registados manualmente.</p>
-        <div id="adminCommissions" class="timeline"></div>
-      </section>
-      <form id="broadcastForm" class="premium-form">
-        <h4>Comunicado para atletas Premium</h4>
-        <label>Título<input name="title" maxlength="160" required></label>
-        <label>Mensagem<textarea name="message" rows="3" maxlength="3000" required></textarea></label>
-        <button class="primary-button" type="submit">PUBLICAR COMUNICADO</button>
-      </form>
-    </section>
   </section>
 </main>
 

@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 const SUPABASE_URL = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
 const ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const ORIGIN = "https://pgrowth-events.vercel.app";
+const ALLOWED_ORIGINS = new Set(["https://pgrowth-events.vercel.app","https://pgrowth-admin.vercel.app"]);
 
 function send(res, status, data) {
   return res.status(status).json(data);
@@ -101,7 +101,8 @@ function required(value, label, max = 180) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", ORIGIN);
+  const origin = req.headers.origin || "";
+  if (ALLOWED_ORIGINS.has(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -261,16 +262,20 @@ export default async function handler(req, res) {
         throw new Error("O valor deve corresponder ao preço negociado.");
       }
 
-      const payment = await db("fitness_company_payments", "POST", {
-        company_id: companyId,
-        contract_id: contractId,
-        amount_mzn: amount,
-        payment_method: required(body.payment_method, "Método de pagamento", 30),
-        payment_reference: required(body.payment_reference, "Referência de pagamento", 120),
-        proof_url: body.proof_url || null,
-        submitted_by: userId,
-        status: "PENDING"
-      });
+      const paymentMessage = required(body.payment_message, "Mensagem de confirmação", 10000);
+    if (paymentMessage.length < 12) {
+      throw new Error("Cole a mensagem completa de confirmação do pagamento.");
+    }
+
+    const payment = await db("fitness_company_payments", "POST", {
+      company_id: companyId,
+      contract_id: contractId,
+      amount_mzn: amount,
+      payment_method: required(body.payment_method, "Método de pagamento", 30),
+      payment_message: paymentMessage,
+      submitted_by: userId,
+      status: "PENDING"
+    });
       return send(res, 201, { success: true, payment: payment[0] });
     }
 

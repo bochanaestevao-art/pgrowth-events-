@@ -222,8 +222,9 @@
             {value:'BANK',label:'Transferência bancária'},
             {value:'CASH',label:'Numerário'}
           ])}
-          ${field('Referência do pagamento','payment_reference')}
-          ${field('URL do comprovativo (opcional)','proof_url','url',false)}
+        <label>Mensagem completa de confirmação do pagamento
+          <textarea name="payment_message" rows="5" maxlength="10000" minlength="12" required placeholder="Cola aqui a mensagem SMS completa recebida após o pagamento."></textarea>
+        </label>
           <button class="primary" type="submit">SUBMETER PAGAMENTO</button>
         </form>
       </div>
@@ -295,12 +296,7 @@
         ${listItems(members, m => `<div class="corp-item"><strong>${escapeHtml(m.full_name || m.user_id || 'Colaborador')}</strong> · ${escapeHtml(m.role || 'MEMBER')} <span class="corp-pill">${escapeHtml(m.status || 'ACTIVE')}</span></div>`)}
       </div>
       <div class="corp-actions">${button('ACTUALIZAR PAINEL','refresh','secondary')}</div>
-      <div class="corp-card">
-        <h3>Administração PGrowth</h3>
-        <p class="corp-muted">Área exclusiva para administradores autorizados. O servidor confirma as permissões antes de apresentar os dados.</p>
-        ${button('ABRIR ADMINISTRAÇÃO','admin','secondary')}
-        <div id="corp-admin-area"></div>
-      </div>
+
     `;
   }
 
@@ -325,54 +321,6 @@
     currentCompany = result.company || companies.find(c => c.id === companyId) || currentCompany;
     dashboardView();
     notify('Painel empresarial actualizado.', 'success');
-  }
-
-  async function adminView() {
-    const area = root.querySelector('#corp-admin-area');
-    if (!area) return;
-    area.innerHTML = '<p class="corp-muted">A carregar administração...</p>';
-    try {
-      const result = await request('ADMIN_LIST');
-      const allCompanies = result.companies || [];
-      const payments = result.payments || [];
-      area.innerHTML = `
-        <div class="corp-section">
-          <h3>Empresas registadas</h3>
-          ${listItems(allCompanies, c => `<div class="corp-item"><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.status)} · ${escapeHtml(c.id)}</div>`)}
-        </div>
-        <div class="corp-section">
-          <h3>Pagamentos pendentes</h3>
-          ${listItems(payments, p => `
-            <div class="corp-item">
-              <strong>${escapeHtml(p.amount_mzn)} MT</strong> · ${escapeHtml(p.payment_method)} · ${escapeHtml(p.status)}
-              <div class="corp-muted">Contrato: ${escapeHtml(p.contract_id)}</div>
-              <div class="corp-actions">
-                <button class="primary" data-payment-approve="${escapeHtml(p.id)}">APROVAR</button>
-                <button class="danger" data-payment-reject="${escapeHtml(p.id)}">REJEITAR</button>
-              </div>
-            </div>
-          `)}
-        </div>
-        <div class="corp-card">
-          <h3>Definir contrato</h3>
-          <form id="corp-admin-contract">
-            ${field('ID da empresa','company_id')}
-            ${selectField('Período','period',[
-              {value:'MONTHLY',label:'Mensal'},
-              {value:'QUARTERLY',label:'Trimestral'},
-              {value:'ANNUAL',label:'Anual'},
-              {value:'CUSTOM',label:'Personalizado'}
-            ])}
-            ${field('Preço negociado (MT)','amount_mzn','number')}
-            ${field('Data de início (personalizado)','starts_at','date',false)}
-            ${field('Data de fim (personalizado)','ends_at','date',false)}
-            <button class="primary" type="submit">CRIAR CONTRATO</button>
-          </form>
-        </div>
-      `;
-    } catch (error) {
-      area.innerHTML = `<div class="corp-status error">${escapeHtml(error.message)}</div>`;
-    }
   }
 
   content.addEventListener('submit', async event => {
@@ -455,17 +403,6 @@
           await loadDashboard(currentCompany.id);
           break;
 
-        case 'corp-admin-contract':
-        result = await request('ADMIN_SET_CONTRACT', {
-          company_id: data.company_id,
-          period_type: data.period,
-          price_mzn: Number(data.amount_mzn),
-          starts_at: data.starts_at,
-          ends_at: data.ends_at
-        });
-        notify('Contrato criado.', 'success');
-        await adminView();
-        break;
       }
     } catch (error) {
       notify(error.message || 'Ocorreu um erro.', 'error');
@@ -483,27 +420,12 @@
     const target = event.target.closest('button');
     if (!target) return;
 
-    try {
-      if (target.dataset.action === 'refresh') {
+    if (target.dataset.action === 'refresh' && currentCompany) {
+      try {
         await loadDashboard(currentCompany.id);
-      } else if (target.dataset.action === 'admin') {
-        await adminView();
-      } else if (target.dataset.paymentApprove) {
-        await request('ADMIN_APPROVE_PAYMENT', { payment_id: target.dataset.paymentApprove });
-        notify('Pagamento aprovado e contrato processado.', 'success');
-        await adminView();
-      } else if (target.dataset.paymentReject) {
-        const reason = window.prompt('Motivo da rejeição:') || '';
-        if (!reason.trim()) return;
-        await request('ADMIN_REJECT_PAYMENT', {
-          payment_id: target.dataset.paymentReject,
-          reason
-        });
-        notify('Pagamento rejeitado.', 'success');
-        await adminView();
+      } catch (error) {
+        notify(error.message, 'error');
       }
-    } catch (error) {
-      notify(error.message, 'error');
     }
   });
 

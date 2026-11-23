@@ -113,17 +113,29 @@ async function loadCompanies() {
   const rows = list(data, 'pending_payments', 'payments', 'pendingPayments');
   state.queues.companies = rows;
   $('nCompanies').textContent = rows.length;
-  renderQueue('companyQueue', rows, o => item(
-    o.company_name || o.company?.name || 'Pagamento empresarial',
-    [
-      `Valor: ${o.amount_mzn ?? o.amount ?? '—'} MT`,
-      `Empresa: ${o.company_id || '—'}`,
-      `Referência/comprovativo: ${o.transfer_code || o.payment_reference || o.payment_message || '—'}`,
-      `Data: ${date(o.created_at)}`
-    ],
-    actionButton('APROVAR','company-review',o.id,'APPROVED') +
-    actionButton('REJEITAR','company-review',o.id,'REJECTED',true)
-  ));
+
+  renderQueue('companyQueue', rows, o => {
+    const paymentMessage = o.payment_message ||
+      o.transfer_code ||
+      o.payment_reference ||
+      'Comprovativo não disponível neste registo antigo.';
+
+    return `<article class="item">
+      <strong>${esc(o.company_name || o.company?.name || 'Pagamento empresarial')}</strong>
+      <p>Valor: ${esc(o.amount_mzn ?? o.amount ?? '—')} MT</p>
+      <p>Empresa: ${esc(o.company_id || '—')}</p>
+      <p>Método de pagamento: ${esc(o.payment_method || '—')}</p>
+      <div style="margin:12px 0;padding:12px;border:1px solid #888;border-radius:8px;background:rgba(128,128,128,.08)">
+        <strong>MENSAGEM COMPLETA DO COMPROVATIVO</strong>
+        <div style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(paymentMessage)}</div>
+      </div>
+      <p>Data: ${date(o.created_at)}</p>
+      <div class="actions">
+        ${actionButton('APROVAR','company-review',o.id,'APPROVED')}
+        ${actionButton('REJEITAR','company-review',o.id,'REJECTED',true)}
+      </div>
+    </article>`;
+  });
 }
 
 async function loadOrders() {

@@ -275,10 +275,6 @@ $('logout').addEventListener('click', () => {
   window.PGrowthSession.logout();
 });
 
-$('adminEntry').addEventListener('click', () => {
-  window.location.href = 'admin-passes.html';
-});
-
 if (requireSession()) {
   updatePaymentInfo();
   loadPage().catch((error) => {
